@@ -1,8 +1,8 @@
-"""Zero-SDK stdio MCP Server that generates a ready-to-publish /llms.txt for any public site.
+"""Zero-SDK stdio MCP Server that audits and generates ready-to-publish /llms.txt for any public site.
 
 Implements Model Context Protocol JSON-RPC 2.0 over stdin/stdout so Claude Desktop,
-Cursor, Windsurf, Cline, and autonomous agents can convert web pages into clean Markdown
-without headless browsers or paid API keys.
+Cursor, Windsurf, Cline, and autonomous agents can audit existing /llms.txt quality and
+generate clean llmstxt.org-compliant files without headless browsers or paid API keys.
 """
 from __future__ import annotations
 
@@ -34,6 +34,22 @@ TOOLS = [
             "properties": {
                 "domain": {"type": "string", "description": "Domain or URL, e.g. stripe.com"},
                 "maxPages": {"type": "integer", "default": 25, "minimum": 3, "maximum": 60},
+            },
+            "required": ["domain"],
+        },
+    },
+    {
+        "name": "audit_and_fix_llms_txt",
+        "description": (
+            "Audit a website's existing /llms.txt for quality issues (missing file, UTF-8 BOM, plugin bloat, "
+            "missing descriptions) and automatically generate a clean replacement /llms.txt with before/after score."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "domain": {"type": "string", "description": "Domain or URL to audit and fix, e.g. stripe.com"},
+                "maxPages": {"type": "integer", "default": 25, "minimum": 3, "maximum": 60},
+                "force": {"type": "boolean", "default": False, "description": "Regenerate even if current /llms.txt scores >= 75"},
             },
             "required": ["domain"],
         },
@@ -75,6 +91,15 @@ async def handle_request(msg: dict) -> dict | None:
                 if not domain:
                     raise ValueError("Missing required argument: domain")
                 payload = await generator.generate_llms_txt(domain, max_pages=int(args.get("maxPages", 25)))
+            elif name == "audit_and_fix_llms_txt":
+                domain = str(args.get("domain", "")).strip()
+                if not domain:
+                    raise ValueError("Missing required argument: domain")
+                payload = await generator.audit_and_fix_llms_txt(
+                    domain,
+                    max_pages=int(args.get("maxPages", 25)),
+                    force=bool(args.get("force", False)),
+                )
             else:
                 return {
                     "jsonrpc": "2.0",
@@ -86,7 +111,7 @@ async def handle_request(msg: dict) -> dict | None:
                 "id": req_id,
                 "result": {
                     "content": [{"type": "text", "text": json.dumps(payload, indent=2, ensure_ascii=False)}],
-                    "isError": False,
+                    "isError": not bool(payload.get("ok", True)),
                 },
             }
         except Exception as exc:
