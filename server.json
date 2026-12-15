@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.bgdnkor/llms-txt-generator-mcp",
+  "title": "llms.txt Generator MCP",
+  "description": "Generate a ready-to-publish llms.txt for any public website from its sitemap, SSRF-safe, no API keys",
+  "websiteUrl": "https://bgdnkor.github.io/ai-readiness-seo-auditor/",
+  "repository": {
+    "url": "https://github.com/bgdnkor/llms-txt-generator-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/bgdnkor/llms-txt-generator-mcp:1.0.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
