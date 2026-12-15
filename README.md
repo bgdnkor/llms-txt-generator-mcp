@@ -7,8 +7,9 @@ Generate a ready-to-publish **`/llms.txt`** ([llmstxt.org](https://llmstxt.org) 
 
 HTTP-only (no headless browser), redirect-SSRF protected, no API keys. MIT licensed.
 
-## Tool
+## Tools
 - `generate_llms_txt(domain, maxPages=25)` → `{ok, origin, source, pagesIncluded, llmsTxt}`
+- `audit_and_fix_llms_txt(domain, maxPages=25, force=false)` → audits existing `/llms.txt` (BOM, Yoast/RankMath autogen, missing descriptions) and automatically generates a clean replacement with `before` / `after` quality scores and `scoreDelta`
 
 ## Install
 Docker / OCI:
